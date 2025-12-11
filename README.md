@@ -20,7 +20,7 @@ scripts\windows\build.bat [debug|release]
 git submodule update --init --recursive
 ```
 ```
-vcpkg/bootstrap-vcpkg.bat
+vcpkg/bootstrap-vcpkg.sh
 ```
 ```
 mkdir build
