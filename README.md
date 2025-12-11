@@ -1,4 +1,4 @@
-# Platformer
+# Penguin Blaster
 
 # Build
 
@@ -29,7 +29,7 @@ mkdir build
 cd build
 ```
 ```
-cmake ..
+cmake -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake ..
 ```
 ```
 cmake --build .
