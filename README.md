@@ -15,6 +15,26 @@ scripts\windows\build.bat [debug|release]
 ./scripts/linux/build.sh [debug|release]
 ```
 
+### MacOS
+```
+git submodule update --init --recursive
+```
+```
+vcpkg/bootstrap-vcpkg.bat
+```
+```
+mkdir build
+```
+```
+cd build
+```
+```
+cmake ..
+```
+```
+cmake --build .
+```
+
 ## Run
 
 ### Windows
