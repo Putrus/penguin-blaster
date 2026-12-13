@@ -92,3 +92,29 @@ add_custom_command(TARGET penguin-blaster POST_BUILD
       "$<TARGET_FILE_DIR:penguin-blaster>/data"
    COMMENT "Copying data/ folder to output directory..."
 )
+
+# On Windows, SFML Audio requires openal32.dll at runtime.
+# Automatically copy openal32.dll from SFML's extlibs if present.
+if(WIN32)
+   if(CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64")
+      set(SFML_EXTLIBS_ARCH "ARM64")
+   elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
+      set(SFML_EXTLIBS_ARCH "x64")
+   else()
+      set(SFML_EXTLIBS_ARCH "x86")
+   endif()
+
+   set(OPENAL_DLL_PATH "${sfml_SOURCE_DIR}/extlibs/bin/${SFML_EXTLIBS_ARCH}/openal32.dll")
+   if(NOT EXISTS "${OPENAL_DLL_PATH}" AND DEFINED SFML_SOURCE_DIR)
+      set(OPENAL_DLL_PATH "${SFML_SOURCE_DIR}/extlibs/bin/${SFML_EXTLIBS_ARCH}/openal32.dll")
+   endif()
+
+   if(EXISTS "${OPENAL_DLL_PATH}")
+      add_custom_command(TARGET penguin-blaster POST_BUILD
+         COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${OPENAL_DLL_PATH}"
+            "$<TARGET_FILE_DIR:penguin-blaster>"
+         COMMENT "Copying openal32.dll to output directory..."
+      )
+   endif()
+endif()

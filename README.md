@@ -79,6 +79,21 @@ sudo apt install -y build-essential cmake git \
 
 ---
 
+## 📦 Runtime Assets & Windows OpenAL DLL
+
+For the game to run correctly, two things must be present in the directory alongside the executable:
+1. **Game Assets (`data/` folder):** Contains textures, sounds, and fonts.
+2. **Audio DLL on Windows (`openal32.dll`):** SFML's Audio module relies on OpenAL.
+
+> 💡 **Automatic Handling:** `CMakeLists.txt` is configured to **automatically copy** both the `data/` folder and `openal32.dll` (from SFML's bundled `extlibs`) to the output executable directory upon every build!
+
+* **Why is `openal32.dll` needed only on Windows?**
+  * On **Windows**, SFML uses the OpenAL dynamic link library (`openal32.dll`) which must be in the application folder or on the system PATH.
+  * On **Linux**, OpenAL is installed as a system library (`libopenal.so` via `libopenal-dev`), which the dynamic linker resolves automatically.
+  * On **macOS**, SFML uses Apple's native system framework (`OpenAL.framework`).
+
+---
+
 ## 🚀 Opening and Running in an IDE (Recommended for Students)
 
 ### Visual Studio (Windows)
@@ -91,7 +106,10 @@ sudo apt install -y build-essential cmake git \
 ### Visual Studio Code (Cross-platform)
 1. Open the project folder in VS Code.
 2. Install the **CMake Tools** extension (`ms-vscode.cmake-tools`).
-3. When prompted, select a Configure Preset (e.g. `windows-msvc`, `windows-mingw-debug`, `windows-clang-debug`, `linux-debug`, or `macos-debug`).
+3. When prompted, select a Configure Preset:
+   * Windows: `Visual Studio (Windows)`, `MinGW GCC Debug/Release`, or `Clang Debug/Release`
+   * Linux: `Linux Debug` or `Linux Release`
+   * macOS: `macOS Debug` or `macOS Release`
 4. Click **Build** or **Play** on the bottom status bar.
 
 ### CLion (Cross-platform)
@@ -103,9 +121,11 @@ sudo apt install -y build-essential cmake git \
 
 ## 💻 Building and Running via Command Line
 
-### Option 1: Using provided scripts
+### Option 1: Using provided helper scripts
 
 #### 🪟 Windows (cmd / PowerShell):
+> **Note:** The Windows scripts use the **Visual Studio (MSVC)** toolchain by default (`windows-msvc` preset).
+
 Build:
 ```cmd
 scripts\windows\build.bat [debug|release]
@@ -145,36 +165,50 @@ Run:
 
 ---
 
-### Option 2: Using CMake Presets
+### Option 2: Using CMake Presets (Recommended CLI approach)
 
 You can build using any preset configured in `CMakePresets.json`:
+
+* **Visual Studio (MSVC - Windows):**
+  ```bash
+  cmake --preset windows-msvc
+  cmake --build --preset windows-msvc-release
+  ```
+  Executable location: `build/windows-msvc/Release/penguin-blaster.exe` (or `build/windows-msvc/Debug/penguin-blaster.exe`)
 
 * **MinGW GCC (Windows):**
   ```bash
   cmake --preset windows-mingw-release
   cmake --build --preset windows-mingw-release
   ```
+  Executable location: `build/windows-mingw-release/penguin-blaster.exe`
+
 * **Clang (Windows):**
   ```bash
   cmake --preset windows-clang-release
   cmake --build --preset windows-clang-release
   ```
-* **Linux (GCC / Clang):**
+  Executable location: `build/windows-clang-release/penguin-blaster.exe`
+
+* **Linux (Unix Makefiles / GCC):**
   ```bash
   cmake --preset linux-release
   cmake --build --preset linux-release
   ```
-* **macOS (AppleClang):**
+  Executable location: `build/linux-release/penguin-blaster`
+
+* **macOS (Clang):**
   ```bash
   cmake --preset macos-release
   cmake --build --preset macos-release
   ```
+  Executable location: `build/macos-release/penguin-blaster`
 
 ---
 
-### Option 3: Universal CMake commands (Works everywhere)
+### Option 3: Manual CMake commands (Without presets)
 
-Standard CMake commands without presets or scripts:
+Standard CMake workflow:
 
 1. **Configure:**
    ```bash
@@ -184,15 +218,15 @@ Standard CMake commands without presets or scripts:
    ```bash
    cmake --build build --config Release
    ```
-3. **Run:**
-   * **Windows:**
+3. **Executable location:**
+   * **Visual Studio generator (Multi-config):**
      ```cmd
      build\Release\penguin-blaster.exe
      ```
-     *(or `build\penguin-blaster.exe` with single-config generators like MinGW/Ninja)*
-   * **Linux / macOS:**
-     ```bash
-     ./build/penguin-blaster
+   * **MinGW / Unix Makefiles / Ninja (Single-config):**
+     ```cmd
+     build\penguin-blaster.exe      (Windows)
+     ./build/penguin-blaster        (Linux / macOS)
      ```
 
 ---

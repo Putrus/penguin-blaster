@@ -18,6 +18,8 @@ if /i "%CONFIGURATION%"=="debug" (
    exit /b 1
 )
 
+echo Building penguin-blaster (%CONFIGURATION%) with MSVC (Visual Studio)...
+
 cmake --preset=windows-msvc
 if %ERRORLEVEL% NEQ 0 (
    echo CMake configuration failed!
