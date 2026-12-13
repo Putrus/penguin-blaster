@@ -1,3 +1,13 @@
-.vs
+# Visual Studio / VS Code / CLion
+.vs/
+.vscode/
+.idea/
+*.user
 
-build
+# Build directories
+build/
+out/
+bin/
+
+# CMake local presets
+CMakeUserPresets.json

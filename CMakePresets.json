@@ -2,102 +2,183 @@
    "version": 3,
    "configurePresets": [
       {
-         "name": "msvc-x64",
-         "displayName": "Visual Studio 2022 x64",
-         "description": "MSVC x64 Configuration",
-         "generator": "Visual Studio 17 2022",
-         "architecture": "x64",
-         "toolset": "host=x64",
-         "binaryDir": "${sourceDir}/build/${presetName}",
-         "toolchainFile": "${sourceDir}/vcpkg/scripts/buildsystems/vcpkg.cmake"
+         "name": "base",
+         "hidden": true,
+         "binaryDir": "${sourceDir}/build/${presetName}"
       },
       {
-         "name": "gcc-windows-mingw-x64-debug",
-         "displayName": "g++ Windows x64",
-         "description": "g++ Windows Configuration",
+         "name": "windows-msvc",
+         "displayName": "Visual Studio (Windows)",
+         "description": "Default Visual Studio generator on Windows",
+         "inherits": "base"
+      },
+      {
+         "name": "windows-mingw-debug",
+         "displayName": "MinGW GCC Debug (Windows)",
+         "description": "MinGW GCC Debug configuration",
+         "inherits": "base",
          "generator": "MinGW Makefiles",
-         "binaryDir": "${sourceDir}/build/${presetName}",
-         "toolchainFile": "${sourceDir}/vcpkg/scripts/buildsystems/vcpkg.cmake",
+         "cacheVariables": {
+            "CMAKE_BUILD_TYPE": "Debug"
+         }
+      },
+      {
+         "name": "windows-mingw-release",
+         "displayName": "MinGW GCC Release (Windows)",
+         "description": "MinGW GCC Release configuration",
+         "inherits": "base",
+         "generator": "MinGW Makefiles",
+         "cacheVariables": {
+            "CMAKE_BUILD_TYPE": "Release"
+         }
+      },
+      {
+         "name": "windows-clang-debug",
+         "displayName": "Clang Debug (Windows)",
+         "description": "Clang compiler with Ninja generator in Debug mode",
+         "inherits": "base",
+         "generator": "Ninja",
          "cacheVariables": {
             "CMAKE_BUILD_TYPE": "Debug",
-            "CMAKE_C_COMPILER": "gcc",
-            "CMAKE_CXX_COMPILER": "g++",
-            "VCPKG_TARGET_TRIPLET": "x64-mingw-static"
+            "CMAKE_C_COMPILER": "clang",
+            "CMAKE_CXX_COMPILER": "clang++"
          }
       },
       {
-         "name": "gcc-windows-mingw-x64-release",
-         "displayName": "g++ Windows x64",
-         "description": "g++ Windows Configuration",
-         "generator": "MinGW Makefiles",
-         "binaryDir": "${sourceDir}/build/${presetName}",
-         "toolchainFile": "${sourceDir}/vcpkg/scripts/buildsystems/vcpkg.cmake",
+         "name": "windows-clang-release",
+         "displayName": "Clang Release (Windows)",
+         "description": "Clang compiler with Ninja generator in Release mode",
+         "inherits": "base",
+         "generator": "Ninja",
          "cacheVariables": {
             "CMAKE_BUILD_TYPE": "Release",
-            "CMAKE_C_COMPILER": "gcc",
-            "CMAKE_CXX_COMPILER": "g++",
-            "VCPKG_TARGET_TRIPLET": "x64-mingw-static"
+            "CMAKE_C_COMPILER": "clang",
+            "CMAKE_CXX_COMPILER": "clang++"
          }
       },
       {
-         "name": "gcc-linux-x86_64-debug",
-         "displayName": "g++ Linux x86_64 Debug",
-         "description": "g++ Linux x86_64 Debug Configuration",
+         "name": "linux-debug",
+         "displayName": "Linux Debug",
+         "description": "Linux Debug configuration",
+         "inherits": "base",
          "generator": "Unix Makefiles",
-         "binaryDir": "${sourceDir}/build/${presetName}",
-         "toolchainFile": "${sourceDir}/vcpkg/scripts/buildsystems/vcpkg.cmake",
          "cacheVariables": {
-            "CMAKE_BUILD_TYPE": "Debug",
-            "CMAKE_C_COMPILER": "/usr/bin/gcc",
-            "CMAKE_CXX_COMPILER": "/usr/bin/g++"
+            "CMAKE_BUILD_TYPE": "Debug"
          }
       },
       {
-         "name": "gcc-linux-x86_64-release",
-         "displayName": "g++ Linux x86_64 Release",
-         "description": "g++ Linux x86_64 Release Configuration",
+         "name": "linux-release",
+         "displayName": "Linux Release",
+         "description": "Linux Release configuration",
+         "inherits": "base",
          "generator": "Unix Makefiles",
-         "binaryDir": "${sourceDir}/build/${presetName}",
-         "toolchainFile": "${sourceDir}/vcpkg/scripts/buildsystems/vcpkg.cmake",
          "cacheVariables": {
-            "CMAKE_BUILD_TYPE": "Release",
-            "CMAKE_C_COMPILER": "/usr/bin/gcc",
-            "CMAKE_CXX_COMPILER": "/usr/bin/g++"
+            "CMAKE_BUILD_TYPE": "Release"
+         }
+      },
+      {
+         "name": "macos-debug",
+         "displayName": "macOS Debug",
+         "description": "macOS Debug configuration",
+         "inherits": "base",
+         "generator": "Unix Makefiles",
+         "cacheVariables": {
+            "CMAKE_BUILD_TYPE": "Debug"
+         }
+      },
+      {
+         "name": "macos-release",
+         "displayName": "macOS Release",
+         "description": "macOS Release configuration",
+         "inherits": "base",
+         "generator": "Unix Makefiles",
+         "cacheVariables": {
+            "CMAKE_BUILD_TYPE": "Release"
+         }
+      },
+      {
+         "name": "ninja-debug",
+         "displayName": "Ninja Debug (Cross-platform)",
+         "description": "Cross-platform Ninja Debug configuration",
+         "inherits": "base",
+         "generator": "Ninja",
+         "cacheVariables": {
+            "CMAKE_BUILD_TYPE": "Debug"
+         }
+      },
+      {
+         "name": "ninja-release",
+         "displayName": "Ninja Release (Cross-platform)",
+         "description": "Cross-platform Ninja Release configuration",
+         "inherits": "base",
+         "generator": "Ninja",
+         "cacheVariables": {
+            "CMAKE_BUILD_TYPE": "Release"
          }
       }
    ],
    "buildPresets": [
       {
-         "name": "msvc-x64-release",
-         "configurePreset": "msvc-x64",
-         "description": "Build MSVC x64 Release",
-         "configuration": "Release"
-      },
-      {
-         "name": "msvc-x64-debug",
-         "configurePreset": "msvc-x64",
-         "description": "Build MSVC x64 Debug",
+         "name": "windows-msvc-debug",
+         "displayName": "Visual Studio Debug",
+         "configurePreset": "windows-msvc",
          "configuration": "Debug"
       },
       {
-         "name": "gcc-windows-mingw-x64-debug",
-         "configurePreset": "gcc-windows-mingw-x64-debug",
-         "description": "Build g++ Windows MINGW x64 Debug"
+         "name": "windows-msvc-release",
+         "displayName": "Visual Studio Release",
+         "configurePreset": "windows-msvc",
+         "configuration": "Release"
       },
       {
-         "name": "gcc-windows-mingw-x64-release",
-         "configurePreset": "gcc-linux-x86_64-release",
-         "description": "Build g++ Windows MINGW x64 Release"
+         "name": "windows-mingw-debug",
+         "displayName": "MinGW Debug",
+         "configurePreset": "windows-mingw-debug"
       },
       {
-         "name": "gcc-linux-x86_64-debug",
-         "configurePreset": "gcc-linux-x86_64-debug",
-         "description": "Build g++ Linux x86_64 Debug"
+         "name": "windows-mingw-release",
+         "displayName": "MinGW Release",
+         "configurePreset": "windows-mingw-release"
       },
       {
-         "name": "gcc-linux-x86_64-release",
-         "configurePreset": "gcc-linux-x86_64-release",
-         "description": "Build g++ Linux x86_64 Release"
+         "name": "windows-clang-debug",
+         "displayName": "Clang Debug",
+         "configurePreset": "windows-clang-debug"
+      },
+      {
+         "name": "windows-clang-release",
+         "displayName": "Clang Release",
+         "configurePreset": "windows-clang-release"
+      },
+      {
+         "name": "linux-debug",
+         "displayName": "Linux Debug",
+         "configurePreset": "linux-debug"
+      },
+      {
+         "name": "linux-release",
+         "displayName": "Linux Release",
+         "configurePreset": "linux-release"
+      },
+      {
+         "name": "macos-debug",
+         "displayName": "macOS Debug",
+         "configurePreset": "macos-debug"
+      },
+      {
+         "name": "macos-release",
+         "displayName": "macOS Release",
+         "configurePreset": "macos-release"
+      },
+      {
+         "name": "ninja-debug",
+         "displayName": "Ninja Debug",
+         "configurePreset": "ninja-debug"
+      },
+      {
+         "name": "ninja-release",
+         "displayName": "Ninja Release",
+         "configurePreset": "ninja-release"
       }
    ]
 }

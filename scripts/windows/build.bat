@@ -1,40 +1,33 @@
 @echo off
+setlocal
 
 if "%~1"=="" (
-   echo Usage: build.bat ^[debug^|release^]
+   echo Usage: build.bat [debug^|release]
    exit /b 1
 )
 
 set CONFIGURATION=%1
-set PRESET=msvc-x64
-set CONFIGURATION_UPPER=Debug
 
-if "%CONFIGURATION%"=="debug" (
-   set CONFIGURATION_UPPER=Debug
-) else if "%CONFIGURATION%"=="release" (
-   set CONFIGURATION_UPPER=Release
+if /i "%CONFIGURATION%"=="debug" (
+   set PRESET_BUILD=windows-msvc-debug
+) else if /i "%CONFIGURATION%"=="release" (
+   set PRESET_BUILD=windows-msvc-release
 ) else (
    echo Invalid configuration: %CONFIGURATION%
+   echo Valid options: debug, release
    exit /b 1
 )
 
-if not exist vcpkg\scripts\buildsystems\vcpkg.cmake (
-   git submodule update --init --recursive
-)
-
-cmake --preset=%PRESET%
+cmake --preset=windows-msvc
 if %ERRORLEVEL% NEQ 0 (
    echo CMake configuration failed!
    exit /b %ERRORLEVEL%
 )
 
-cmake --build --preset=%PRESET%-%CONFIGURATION%
+cmake --build --preset=%PRESET_BUILD%
 if %ERRORLEVEL% NEQ 0 (
    echo CMake build failed!
    exit /b %ERRORLEVEL%
 )
 
-set DATA_DESTINATION=build\%PRESET%\%CONFIGURATION%\data
-
-rmdir /s /q %DATA_DESTINATION%
-xcopy /E /I /Y data %DATA_DESTINATION%
+echo Build finished successfully!

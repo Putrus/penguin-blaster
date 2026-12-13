@@ -1,10 +1,32 @@
-cmake_minimum_required(VERSION 3.6)
+cmake_minimum_required(VERSION 3.21)
 
 project(penguin-blaster
    VERSION 1.0.0
    LANGUAGES CXX
    DESCRIPTION "Penguin bomberman game"
-   )
+)
+
+# C++17 standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+# Download and configure SFML via FetchContent
+include(FetchContent)
+
+# Build SFML statically to avoid missing DLL dependencies on Windows
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(SFML_BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
+set(SFML_BUILD_DOC OFF CACHE BOOL "" FORCE)
+set(SFML_INSTALL_PKGCONFIG_FILES OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+   SFML
+   GIT_REPOSITORY https://github.com/SFML/SFML.git
+   GIT_TAG 2.6.2
+   GIT_SHALLOW TRUE
+)
+FetchContent_MakeAvailable(SFML)
 
 set(HEADERS
    inc/AnimatedSprite.h
@@ -28,7 +50,7 @@ set(HEADERS
    inc/StateStack.h
    inc/Updatable.h
    inc/Upgrade.h
-   )
+)
 
 set(SOURCES
    src/AnimatedSprite.cpp
@@ -50,10 +72,23 @@ set(SOURCES
    src/StateStack.cpp
    src/Upgrade.cpp
    src/main.cpp
-   )
-
-find_package(SFML COMPONENTS system window graphics audio CONFIG REQUIRED)
+)
 
 add_executable(penguin-blaster ${HEADERS} ${SOURCES})
 
-target_link_libraries(penguin-blaster PUBLIC sfml-system sfml-network sfml-graphics sfml-window sfml-audio)
+target_include_directories(penguin-blaster PRIVATE inc)
+
+target_link_libraries(penguin-blaster PRIVATE
+   sfml-graphics
+   sfml-audio
+   sfml-window
+   sfml-system
+)
+
+# Automatically copy data directory to target folder after build
+add_custom_command(TARGET penguin-blaster POST_BUILD
+   COMMAND ${CMAKE_COMMAND} -E copy_directory
+      "${CMAKE_CURRENT_SOURCE_DIR}/data"
+      "$<TARGET_FILE_DIR:penguin-blaster>/data"
+   COMMENT "Copying data/ folder to output directory..."
+)

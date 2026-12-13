@@ -1,28 +1,28 @@
 @echo off
-REM Usage: build.bat debug OR build.bat release
+setlocal
 
-IF "%1"=="" (
-   echo Usage: build.bat [debug|release]
+if "%~1"=="" (
+   echo Usage: run.bat [debug^|release]
    exit /b 1
 )
 
 set CONFIGURATION=%1
-set PRESET=msvc-x64
-set CONFIGURATION_UPPER=Debug
 
-if "%CONFIGURATION%"=="debug" (
-   set CONFIGURATION_UPPER=Debug
-) else if "%CONFIGURATION%"=="release" (
-   set CONFIGURATION_UPPER=Release
+if /i "%CONFIGURATION%"=="debug" (
+   set CONFIG_DIR=Debug
+) else if /i "%CONFIGURATION%"=="release" (
+   set CONFIG_DIR=Release
 ) else (
    echo Invalid configuration: %CONFIGURATION%
+   echo Valid options: debug, release
    exit /b 1
 )
 
-SET EXE_DIR=build\%PRESET%\%CONFIGURATION%\
+set EXE_DIR=build\windows-msvc\%CONFIG_DIR%
 
-IF NOT EXIST "%EXE_DIR%" (
-   echo Directory %EXE_DIR% does not exist!
+if not exist "%EXE_DIR%\penguin-blaster.exe" (
+   echo Error: %EXE_DIR%\penguin-blaster.exe does not exist!
+   echo Please build the project first: scripts\windows\build.bat %CONFIGURATION%
    exit /b 1
 )
 

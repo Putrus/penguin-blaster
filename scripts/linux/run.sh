@@ -1,14 +1,20 @@
 #!/bin/bash
+set -e
 
 if [ -z "$1" ]; then
-   echo "Usage: ./build.sh [debug|release]"
+   echo "Usage: ./run.sh [debug|release]"
    exit 1
 fi
 
-CONFIGURATION="$1"
-PRESET="gcc-linux-x86_64-$CONFIGURATION"
-EXE_DIR="build/$PRESET/"
+CONFIGURATION="$(echo "$1" | tr '[:upper:]' '[:lower:]')"
+PRESET="linux-$CONFIGURATION"
+EXE_DIR="build/$PRESET"
 
-cd "$EXE_DIR" || { echo "Failed to change directory to $EXE_DIR"; exit 1; }
+if [ ! -f "$EXE_DIR/penguin-blaster" ]; then
+   echo "Error: Executable not found at $EXE_DIR/penguin-blaster"
+   echo "Please build the project first: ./scripts/linux/build.sh $CONFIGURATION"
+   exit 1
+fi
 
+cd "$EXE_DIR"
 ./penguin-blaster
